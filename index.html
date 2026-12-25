@@ -33,7 +33,15 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
 <style>
 #ver{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:18px;padding:28px 16px;text-align:center}
 #ver h1{font-size:clamp(32px,8vw,48px);overflow-wrap:anywhere}
-#ver>p{max-width:34ch;color:var(--soft)}
+#ver section{display:grid;justify-items:center;gap:18px;width:100%;max-width:640px}
+#ver p{max-width:34ch;color:var(--soft)}
+#ver h1:focus{outline:none}
+#nombres{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%}
+#nombres button{background:var(--card);color:var(--ink);min-height:56px;overflow-wrap:anywhere}
+#ver .fila{justify-content:center;margin:0}
+#soy{background:#fff;color:#b3143a;min-height:56px;padding-inline:28px}
+#ver .alt{color:#fff;border-color:#fff;min-height:56px}
+#ver #otro{background:none;color:#fff;font-weight:400;text-decoration:underline}
 #roscon{position:relative;width:min(84vw,400px);aspect-ratio:1;padding:0;background:none;border-radius:50%;color:inherit}
 #roscon svg{width:100%;height:100%;overflow:visible;display:block}
 #roscon .m{transition:transform .7s cubic-bezier(.2,.9,.3,1.1)}
@@ -46,15 +54,20 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
 #datos{font-weight:700;color:#fff!important}
 </style>
 <main id="ver" hidden>
-  <h1 id="hola"></h1>
-  <p id="pista">Toca el roscón para ver a quién le haces el regalo.</p>
-  <button id="roscon" type="button" aria-label="Partir el roscón y ver el nombre">
-    <svg viewBox="0 0 400 400" aria-hidden="true"><g class="m i"><g clip-path="url(#izq)"><use href="#ros"/></g></g><g class="m d"><g clip-path="url(#der)"><use href="#ros"/></g></g></svg>
-    <span id="papel"><small>Le regalas a</small><b id="quien"></b></span>
-  </button>
-  <p id="datos"></p>
+  <section id="p1"><h1 tabindex="-1">¿Quién eres?</h1><p>Busca tu nombre y tócalo.</p><div id="nombres"></div></section>
+  <section id="p2" hidden><h1 id="duda" tabindex="-1"></h1><p>Si dices que sí, verás a quién le regala esa persona. Si no eres tú, vuelve atrás para no estropear la sorpresa.</p>
+    <div class="fila"><button id="soy" type="button">Sí, soy yo</button><button class="alt" id="nosoy" type="button">No, volver</button></div></section>
+  <section id="p3" hidden>
+    <h1 id="hola" tabindex="-1"></h1>
+    <p id="pista"></p>
+    <button id="roscon" type="button">
+      <svg viewBox="0 0 400 400" aria-hidden="true"><g class="m i"><g clip-path="url(#izq)"><use href="#ros"/></g></g><g class="m d"><g clip-path="url(#der)"><use href="#ros"/></g></g></svg>
+      <span id="papel"><small>Le regalas a</small><b id="quien"></b></span>
+    </button>
+    <p id="datos"></p>
+    <button id="otro" type="button">¿Otra persona usa este móvil?</button>
+  </section>
 </main>
-
 <style>
 #org{max-width:760px;margin:auto;padding:32px 16px 56px}
 #org header{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;margin-bottom:24px}
@@ -70,18 +83,15 @@ label{font-weight:700;font-size:15px;display:grid;gap:4px}
 #vetos{list-style:none;margin:10px 0 0;padding:0}#vetos li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .hoja .aviso{color:var(--warn);font-weight:700}
 #sortear{width:100%;min-height:58px;font-size:20px;margin-top:10px}#sortear:disabled{opacity:.45;cursor:not-allowed}
-#lista{list-style:none;margin:14px 0 0;padding:0}
-#lista li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-#lista strong{flex:1 1 84px;font-size:18px;overflow-wrap:anywhere}#lista .ok strong::after{content:" · enviado";color:var(--go);font-size:14px}
 .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #manual{height:150px;width:100%;margin-top:10px;font:14px/1.4 monospace;padding:10px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px}
 details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
-@media(max-width:520px){#lista .btn,#lista button{padding-inline:12px}#org header{grid-template-columns:minmax(0,1fr) 96px}}
+@media(max-width:520px){#org header{grid-template-columns:minmax(0,1fr) 96px}}
 </style>
 <main id="org" hidden>
-  <header><div><h1>Amigo invisible</h1><p>Sortea y manda a cada uno su enlace. Al abrirlo ve su nombre, sin registrarse.</p></div>
+  <header><div><h1>Amigo invisible</h1><p>Sortea y manda el mismo enlace a todos. Cada uno busca su nombre y ve a quién le regala.</p></div>
   <svg viewBox="28 28 344 344" aria-hidden="true"><use href="#ros"/></svg></header>
-  <p id="roto" class="hoja" style="margin-bottom:16px" hidden>Ese enlace está incompleto. Pide que te lo manden otra vez o pégalo entero abajo.</p>
+  <p id="roto" class="hoja" style="margin-bottom:16px" hidden>Ese enlace está incompleto o es de un sorteo antiguo. Pide que te manden el nuevo.</p>
 
   <section class="hoja" id="prep">
     <div><h2>Participantes</h2><p id="cuenta"></p><div id="gente"></div><button class="alt" id="mas" type="button">Añadir persona</button></div>
@@ -92,16 +102,13 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
   </section>
 
   <section class="hoja" id="res" hidden>
-    <div><h2>Sorteo hecho</h2><p>Manda a cada persona su enlace. Aquí no se ve a quién le ha tocado quién, pero si abres el enlace de otro, lo verás.</p>
-      <ul id="lista"></ul>
-      <div class="fila"><button class="alt" id="todos" type="button">Copiar todos los mensajes</button><button class="alt" id="otra" type="button">Cambiar o repetir</button></div>
-      <div id="seguro" hidden><p class="aviso" style="margin-top:12px">Se borrará este sorteo. Los enlaces que ya hayas enviado seguirán mostrando el nombre antiguo, así que tendrás que mandarlos todos de nuevo.</p><div class="fila"><button class="go" id="si" type="button">Borrar y repetir</button><button class="alt" id="no" type="button">Cancelar</button></div></div>
+    <div><h2>Sorteo hecho</h2><p>Manda este enlace a todos, por ejemplo al grupo de WhatsApp. Es el mismo para todo el mundo: cada uno elige su nombre, confirma y ve a quién le regala.</p>
+      <div class="fila"><a class="btn go" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="alt" id="copiar" type="button">Copiar mensaje</button><a class="btn alt" id="mio" target="_blank" rel="noopener">Ver mi nombre</a><button class="alt" id="otra" type="button">Cambiar o repetir</button></div>
+      <div id="seguro" hidden><p class="aviso" style="margin-top:12px">Se borrará este sorteo. El enlace que ya hayas enviado seguirá mostrando los nombres antiguos, así que tendrás que mandar el nuevo a todos.</p><div class="fila"><button class="go" id="si" type="button">Borrar y repetir</button><button class="alt" id="no" type="button">Cancelar</button></div></div>
       <p id="dicho" role="status" style="margin-top:10px"></p><textarea id="manual" aria-label="Texto para copiar" readonly hidden></textarea></div>
-    <label>Enlace de esta página<input id="base" inputmode="url" autocomplete="off"><span style="font-weight:400;color:var(--mute)">Los enlaces del sorteo empiezan por esta dirección. Cámbiala solo si mueves la página a otro sitio.</span></label>
+    <label>Enlace de esta página<input id="base" inputmode="url" autocomplete="off"><span style="font-weight:400;color:var(--mute)">El enlace del sorteo empieza por esta dirección. Cámbiala solo si mueves la página a otro sitio.</span></label>
   </section>
 
-  <details class="hoja" style="margin-top:16px"><summary>¿Te han mandado un enlace y no ves tu nombre?</summary>
-    <div class="dos"><label>Pega aquí tu enlace<input id="pega" autocomplete="off"></label><button class="go" id="abrir" type="button">Ver mi nombre</button></div></details>
 </main>
 
 <script>
@@ -121,7 +128,7 @@ function descodificar(cod){
   const b=[];let v=0,n=0;for(const ch of cod){const k=ABC.indexOf(ch);if(k<0)return null;v=(v<<5)|k;n+=5;if(n>=8){n-=8;b.push((v>>n)&255)}v&=(1<<n)-1}
   if(b.length<6)return null;const d=mezcla(b.slice(2),b[0]<<8|b[1]),t=d.slice(2);
   if((d[0]<<8|d[1])!==suma(t))return null;
-  const f=new TextDecoder().decode(new Uint8Array(t)).split('\n');return f.length===4?f:null}
+  return new TextDecoder().decode(new Uint8Array(t)).split('\n')}
 // Devuelve {quien regala: quien recibe} o null si es imposible
 function sortear(ids,vetos){
   const mal=new Set(vetos.flatMap(([a,b])=>[a+'>'+b,b+'>'+a])),vale=(a,b)=>a!==b&&!mal.has(a+'>'+b);
@@ -137,18 +144,23 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norma=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const NOMBRES=['Abuela chari','Adriana','Andrea','Angel','Dani','Isa','Javi chico','Javier padre','Juan Carlos','Maria Jose','Maria Luisa','Marian','Marina de loma','Marina novia rober','Marisa','robe','Roberto padre'];
 const inicial=()=>NOMBRES.map((n,i)=>({id:'p'+i,n}));
-let S={v:2,gente:inicial(),sig:NOMBRES.length,vetos:[],euros:'20 €',fecha:'2027-01-06',base:URL0,links:null,env:{}};
+let S={v:3,gente:inicial(),sig:NOMBRES.length,vetos:[],euros:'20 €',fecha:'2027-01-06',base:URL0,grupo:null};
 
 const F=['#d3203f','#1f8a5b','#f08a1d','#d3203f','#ffce4a','#1f8a5b'];
 $('fruta').innerHTML=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30+8} 200 200) translate(200 ${i%2?64:88}) rotate(${i*47%60-30})"><rect x="-19" y="-9" width="38" height="20" rx="9" fill="#7d3d10" opacity=".35"/><rect x="-19" y="-12" width="38" height="19" rx="9" fill="${F[i%6]}"/><rect x="-12" y="-9" width="18" height="4" rx="2" fill="#fff" opacity=".45"/></g>`).join('')+Array.from({length:34},(_,i)=>`<rect x="197" y="${46+i*17%64}" width="7" height="6" rx="2" fill="#fff" opacity=".9" transform="rotate(${i*137.5} 200 200)"/>`).join('');
 
-// Lo guardado con la primera lista de nombres pasa a la lista corregida; un sorteo ya hecho no se toca hasta repetirlo
-function alDia(){if(S.v===2||S.links)return;S.v=2;S.gente=inicial();const ids=new Set(S.gente.map(p=>p.id));S.vetos=S.vetos.filter(v=>v.every(x=>ids.has(x)))}
+// Un sorteo guardado con el sistema antiguo (un enlace por persona) se descarta; se conservan participantes y vetos
+function alDia(){if(S.v===3)return;S.v=3;S.grupo=null;delete S.links;delete S.env}
 const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){}};
 const nombre=id=>S.gente.find(p=>p.id===id)?.n.trim()||'(sin nombre)';
 const dia=f=>/^\d{4}-\d\d-\d\d$/.test(f)?new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-const enlace=id=>S.base.trim().split('#')[0]+'#s-'+S.links[id];
-const mensaje=id=>`🎁 ¡Hola, ${nombre(id)}! Ya está hecho el sorteo del amigo invisible. Abre este enlace para ver a quién le regalas (no hay que registrarse): ${enlace(id)}`;
+const enlace=()=>S.base.trim().split('#')[0]+'#g-'+S.grupo;
+const mensaje=()=>`🎁 ¡Ya está hecho el sorteo del amigo invisible! Abre este enlace, elige tu nombre y verás a quién le regalas (no hay que registrarse): ${enlace()}`;
+// El enlace lleva: presupuesto, fecha, a quién regala cada uno (por posición) y los nombres
+const empaqueta=r=>{const ids=S.gente.map(p=>p.id);return codificar([S.euros.trim(),S.fecha,ids.map(a=>String.fromCodePoint(48+ids.indexOf(r[a]))).join(''),...S.gente.map(p=>p.n.trim())])};
+function leer(cod){const f=descodificar(cod);if(!f||f.length<6)return null;
+  const [euros,fecha,orden,...n]=f,r=[...orden].map(c=>c.codePointAt(0)-48);
+  return r.length===n.length&&new Set(r).size===n.length&&r.every((x,i)=>x!==i&&x>=0&&x<n.length)?{cod,euros,fecha,n,r}:null}
 
 function repes(){const c={};S.gente.forEach(p=>{const k=norma(p.n);if(k)(c[k]??=[]).push(p)});return Object.values(c).filter(g=>g.length>1)}
 function comprobar(){
@@ -160,10 +172,10 @@ function comprobar(){
   for(const s of ['va','vb']){const v=$(s).value;$(s).innerHTML='<option value="">Elige</option>'+S.gente.map(p=>`<option value="${esc(p.id)}">${esc(nombre(p.id))}</option>`).join('');$(s).value=v;if($(s).selectedIndex<0)$(s).value=''}
   $('vetos').innerHTML=S.vetos.map(([x,y],i)=>`<li><span>${esc(nombre(x))} y ${esc(nombre(y))}</span><button class="x" data-v="${i}" aria-label="Quitar">×</button></li>`).join('')}
 function pinta(){
-  const h=!!S.links;$('prep').hidden=h;$('res').hidden=!h;$('seguro').hidden=true;
+  const h=!!S.grupo;$('prep').hidden=h;$('res').hidden=!h;$('seguro').hidden=true;
   $('euros').value=S.euros;$('fecha').value=S.fecha;$('base').value=S.base;
-  if(h)lista();else{$('gente').innerHTML=S.gente.map(p=>`<div><input id="n-${esc(p.id)}" data-id="${esc(p.id)}" value="${esc(p.n)}" maxlength="40" aria-label="Nombre" autocomplete="off"><button class="x" data-q="${esc(p.id)}" aria-label="Quitar a ${esc(p.n)}">×</button></div>`).join('');comprobar()}}
-function lista(){$('lista').innerHTML=S.gente.map(p=>`<li class="${S.env[p.id]?'ok':''}"><strong>${esc(p.n)}</strong><a class="btn go" data-w="${esc(p.id)}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(mensaje(p.id))}">WhatsApp</a><button class="alt" data-c="${esc(p.id)}">Copiar</button></li>`).join('')}
+  if(h)botones();else{$('gente').innerHTML=S.gente.map(p=>`<div><input id="n-${esc(p.id)}" data-id="${esc(p.id)}" value="${esc(p.n)}" maxlength="40" aria-label="Nombre" autocomplete="off"><button class="x" data-q="${esc(p.id)}" aria-label="Quitar a ${esc(p.n)}">×</button></div>`).join('');comprobar()}}
+function botones(){$('wa').href='https://wa.me/?text='+encodeURIComponent(mensaje());$('mio').href=enlace()}
 async function copia(t,bien){$('manual').hidden=true;try{await navigator.clipboard.writeText(t);$('dicho').textContent=bien}catch(e){$('manual').hidden=false;$('manual').value=t;$('manual').focus();$('manual').select();$('dicho').textContent='No se ha podido copiar solo. Copia el texto de aquí:'}}
 
 $('gente').addEventListener('input',e=>{const p=S.gente.find(p=>p.id===e.target.dataset.id);if(p){p.n=e.target.value.replace(/\n/g,' ');guarda();comprobar()}});
@@ -172,20 +184,30 @@ $('mas').onclick=()=>{const id='p'+S.sig++;S.gente.push({id,n:''});guarda();pint
 $('vetar').onclick=()=>{const a=$('va').value,b=$('vb').value;if(!a||!b||a===b){$('aviso').textContent='Elige dos personas distintas.';return}if(!S.vetos.some(v=>v.includes(a)&&v.includes(b)))S.vetos.push([a,b]);$('va').value=$('vb').value='';guarda();comprobar()};
 $('vetos').onclick=e=>{const i=e.target.dataset.v;if(i!=null){S.vetos.splice(+i,1);guarda();comprobar()}};
 $('euros').oninput=e=>{S.euros=e.target.value;guarda()};$('fecha').oninput=e=>{S.fecha=e.target.value;guarda()};
-$('base').oninput=e=>{S.base=e.target.value;guarda();lista()};
+$('base').oninput=e=>{S.base=e.target.value;guarda();botones()};
 $('sortear').onclick=()=>{const r=sortear(S.gente.map(p=>p.id),S.vetos);
   if(!r){$('aviso').textContent='Con esas restricciones no hay sorteo posible. Quita alguna.';return}
-  S.links=Object.fromEntries(S.gente.map(p=>[p.id,codificar([p.n.trim(),nombre(r[p.id]),S.euros.trim(),S.fecha])]));S.env={};guarda();pinta();scrollTo(0,0)};
-$('lista').onclick=e=>{const {w,c}=e.target.dataset,id=w||c;if(!id)return;if(c)copia(mensaje(c),'Copiado el mensaje de '+nombre(c)+'.');S.env[id]=1;guarda();e.target.closest('li').className='ok'};
-$('todos').onclick=()=>copia(S.gente.map(p=>p.n.trim()+':\n'+mensaje(p.id)).join('\n\n'),'Copiados todos. Manda a cada uno solo el suyo.');
+  S.grupo=empaqueta(r);guarda();pinta();scrollTo(0,0)};
+$('copiar').onclick=()=>copia(mensaje(),'Copiado. Pégalo en el grupo.');
 $('otra').onclick=()=>{$('seguro').hidden=false};$('no').onclick=()=>{$('seguro').hidden=true};
-$('si').onclick=()=>{S.links=null;S.env={};alDia();$('dicho').textContent='';$('manual').hidden=true;guarda();pinta()};
-$('abrir').onclick=()=>{const m=$('pega').value.trim().match(/s-([a-z2-7]+)/);const d=m&&descodificar(m[1]);if(d)muestra(d);else $('roto').hidden=false};
-$('roscon').onclick=()=>{const a=$('roscon').classList.toggle('abierto');$('pista').textContent=a?'¡Guarda el secreto! Toca otra vez para esconderlo.':'Toca el roscón para ver a quién le haces el regalo.';$('roscon').setAttribute('aria-label',a?'Le regalas a '+$('quien').textContent:'Partir el roscón y ver el nombre')};
+$('si').onclick=()=>{S.grupo=null;$('dicho').textContent='';$('manual').hidden=true;guarda();pinta()};
 
-function muestra([yo,otro,euros,fecha]){$('org').hidden=true;$('ver').hidden=false;$('roscon').classList.remove('abierto');$('hola').textContent='¡Hola, '+yo+'!';$('quien').textContent=otro;$('datos').textContent=[euros&&'Presupuesto: '+euros,dia(fecha)].filter(Boolean).join(' · ')}
-function ruta(){const h=location.hash.slice(1),d=h.startsWith('s-')?descodificar(h.slice(2)):null;
-  if(d)return muestra(d);$('ver').hidden=true;$('org').hidden=false;$('roto').hidden=!h.startsWith('s-');pinta()}
+// Participante: elige quién es, confirma y parte el roscón
+const YO='amigo-invisible-yo';let G=null,elegido=-1;
+function paso(k){for(const s of ['p1','p2','p3'])$(s).hidden=s!==k;scrollTo(0,0);$(k).querySelector('h1').focus({preventScroll:true})}
+function roscon(a){$('roscon').classList.toggle('abierto',a);$('pista').textContent=a?'¡Guarda el secreto! Toca otra vez para esconderlo.':'Toca el roscón para ver a quién le haces el regalo.';$('roscon').setAttribute('aria-label',a?'Le regalas a '+$('quien').textContent:'Partir el roscón y ver el nombre')}
+function regalo(i){$('hola').textContent='¡Hola, '+G.n[i]+'!';$('quien').textContent=G.n[G.r[i]];$('datos').textContent=[G.euros&&'Presupuesto: '+G.euros,dia(G.fecha)].filter(Boolean).join(' · ');roscon(false);paso('p3')}
+function participa(g){G=g;$('org').hidden=true;$('ver').hidden=false;
+  $('nombres').innerHTML=g.n.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,i])=>`<button type="button" data-i="${i}">${esc(n)}</button>`).join('');
+  let y=null;try{y=JSON.parse(localStorage.getItem(YO))}catch(e){}
+  if(y?.cod===g.cod&&g.n[y.i])regalo(y.i);else paso('p1')}
+$('nombres').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;elegido=+i;$('duda').textContent='¿Seguro que eres '+G.n[elegido]+'?';paso('p2')};
+$('nosoy').onclick=$('otro').onclick=()=>paso('p1');
+$('soy').onclick=()=>{try{localStorage.setItem(YO,JSON.stringify({cod:G.cod,i:elegido}))}catch(e){}regalo(elegido)};
+$('roscon').onclick=()=>roscon(!$('roscon').classList.contains('abierto'));
+
+function ruta(){const h=location.hash.slice(1),g=h.startsWith('g-')?leer(h.slice(2)):null;
+  if(g)return participa(g);$('ver').hidden=true;$('org').hidden=false;$('roto').hidden=!/^[gs]-/.test(h);pinta()}
 function empieza(){try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g?.gente)S=g}catch(e){}if(!S.base)S.base=URL0;alDia();ruta()}
 addEventListener('hashchange',ruta);
 empieza();
