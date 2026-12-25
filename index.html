@@ -155,7 +155,18 @@ const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){}};
 const nombre=id=>S.gente.find(p=>p.id===id)?.n.trim()||'(sin nombre)';
 const dia=f=>/^\d{4}-\d\d-\d\d$/.test(f)?new Date(f+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
 const enlace=()=>S.base.trim().split('#')[0]+'#g-'+S.grupo;
-const mensaje=()=>`🎁 ¡Ya está hecho el sorteo del amigo invisible! Abre este enlace, elige tu nombre y verás a quién le regalas (no hay que registrarse): ${enlace()}`;
+function mensaje(){
+  const f=/^\d{4}-\d\d-\d\d$/.test(S.fecha)?new Date(S.fecha+'T12:00'):null,euros=S.euros.trim();
+  const datos=['Intercambio de regalos Navidad'+(f?' '+f.getFullYear():''),'Invitados: '+S.gente.map(p=>p.n.trim()).join(', ')];
+  if(euros)datos.push('Presupuesto de regalo: '+euros);
+  if(f)datos.push('Fecha: '+f.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}));
+  return `🎁 ¡Te han invitado a un intercambio de regalos secreto! La fiesta te está esperando. ¡Date prisa y descubre a quién te ha tocado!
+
+${datos.join('\n')}
+
+🥳 Únete a la fiesta. Abre el enlace, elige tu nombre y confirma que eres tú: ${enlace()}
+
+❓ ¿Qué es un intercambio de regalos secreto? A cada participante se le asigna al azar otra persona para hacerle un regalo de forma anónima. Quien lo recibe no sabrá de quién es, a menos que esa persona decida revelar su nombre. ¡Es la forma más fácil y divertida de regalar!`}
 // El enlace lleva: presupuesto, fecha, a quién regala cada uno (por posición) y los nombres
 const empaqueta=r=>{const ids=S.gente.map(p=>p.id);return codificar([S.euros.trim(),S.fecha,ids.map(a=>String.fromCodePoint(48+ids.indexOf(r[a]))).join(''),...S.gente.map(p=>p.n.trim())])};
 function leer(cod){const f=descodificar(cod);if(!f||f.length<6)return null;
