@@ -53,14 +53,19 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
 .abierto #papel{opacity:1;transform:none;visibility:visible}
 #datos{font-weight:700;color:#fff!important}
 #escribir{background:#fff;color:#b3143a;min-height:56px;padding-inline:24px;gap:10px}
-#nuevos{background:#b3143a;color:#fff;border-radius:99px;padding:2px 10px;font-size:15px}
+#nuevos,#pest span{background:#b3143a;color:#fff;border-radius:99px;padding:2px 10px;font-size:15px}
+#pest{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;padding:4px;border-radius:16px;background:rgba(0,0,0,.22)}
+#pest button{background:none;color:#fff;min-height:52px;padding:8px;gap:8px}
+#pest button[aria-selected=true]{background:#fff;color:#b3143a}
+#rec,#env{display:grid;justify-items:center;gap:18px;width:100%}
+#ver .num{font-size:15px}
 #ver #p4 .hoja{width:100%;text-align:left;gap:14px}
 #ver #p4 .hoja p{max-width:none;color:var(--mute)}
 #ver #p4 .hoja .aviso{color:var(--warn)}
 #ver #p4 .dos{margin:0}
 #ver textarea{font:inherit;font-size:16px;width:100%;min-height:92px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
 #ver .hilo textarea{min-height:56px}
-#hilos{display:grid;gap:18px;width:100%}
+.hilos{display:grid;gap:18px;width:100%}
 .hilo ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .hilo li{justify-self:start;max-width:88%;padding:8px 14px;border-radius:14px;background:light-dark(#fbeaee,#45131f);overflow-wrap:anywhere;white-space:pre-wrap}
 .hilo li.yo{justify-self:end;background:light-dark(#dff3ea,#10392c)}
@@ -69,7 +74,11 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
 .hilo form{display:grid;gap:8px}
 </style>
 <main id="ver" hidden>
-  <section id="p1"><h1 tabindex="-1">¿Quién eres?</h1><p>Busca tu nombre y tócalo.</p><div id="nombres"></div></section>
+  <section id="p0" hidden><h1 tabindex="-1">Abre el enlace del grupo</h1>
+    <p id="malo" hidden>El enlace que has abierto está incompleto o es de un sorteo antiguo.</p>
+    <p>Para ver a quién le regalas, entra con el enlace que os mandaron por WhatsApp. Tócalo allí: esta dirección sola no lleva vuestro sorteo.</p>
+    <button class="alt" id="organizar" type="button">Quiero organizar un sorteo</button></section>
+  <section id="p1" hidden><h1 tabindex="-1">¿Quién eres?</h1><p>Busca tu nombre y tócalo.</p><div id="nombres"></div><p class="num"></p></section>
   <section id="p2" hidden><h1 id="duda" tabindex="-1"></h1><p>Si dices que sí, verás a quién le regala esa persona. Si no eres tú, vuelve atrás para no estropear la sorpresa.</p>
     <div class="fila"><button id="soy" type="button">Sí, soy yo</button><button class="alt" id="nosoy" type="button">No, volver</button></div></section>
   <section id="p3" hidden>
@@ -80,11 +89,20 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
       <span id="papel"><small>Le regalas a</small><b id="quien"></b></span>
     </button>
     <p id="datos"></p>
-    <button id="escribir" type="button" hidden>Escribir en anónimo <span id="nuevos" hidden></span></button>
+    <button id="escribir" type="button" hidden>Mensajes anónimos <span id="nuevos" hidden></span></button>
     <button id="otro" type="button">¿Otra persona usa este móvil?</button>
+    <p class="num"></p>
   </section>
   <section id="p4" hidden>
     <h1 tabindex="-1">Mensajes anónimos</h1>
+    <div id="pest" role="tablist"><button id="t-rec" type="button" role="tab" aria-controls="rec">Recibidos <span hidden></span></button><button id="t-env" type="button" role="tab" aria-controls="env">Enviar anónimo <span hidden></span></button></div>
+    <p id="fallo" role="status" hidden>No se han podido cargar los mensajes. Lo volveré a intentar en unos segundos.</p>
+    <div id="rec" role="tabpanel" aria-labelledby="t-rec">
+    <p>Aquí te piden ideas para el regalo de otra persona. No sabrás quién pregunta.</p>
+    <p id="nada" hidden><b>Nadie te ha escrito todavía.</b></p>
+    <div class="hilos" id="hrec"></div>
+    </div>
+    <div id="env" role="tabpanel" aria-labelledby="t-env" hidden>
     <p>Pide ideas a quien mejor conoce a esa persona, sin que sepa quién eres.</p>
     <form class="hoja" id="nueva">
       <h2>Escribe a alguien</h2>
@@ -94,9 +112,9 @@ input,select{width:100%;padding:8px 12px;border:1.5px solid var(--line);backgrou
       <button class="go" type="submit">Enviar sin mi nombre</button>
       <p class="aviso" role="status"></p>
     </form>
-    <p id="fallo" role="status" hidden>No se han podido cargar los mensajes. Lo volveré a intentar en unos segundos.</p>
-    <p id="nada" hidden>Todavía no tienes mensajes.</p>
-    <div id="hilos"></div>
+    <h2 id="mias" hidden>Lo que has enviado</h2>
+    <div class="hilos" id="henv"></div>
+    </div>
     <button class="alt" id="volver" type="button">Volver a mi roscón</button>
   </section>
 </main>
@@ -130,11 +148,11 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
     <div><h2>Que no se toquen</h2><p>Para parejas, por ejemplo. Vale en los dos sentidos.</p>
       <div class="dos"><label>Persona<select id="va"></select></label><label>Con<select id="vb"></select></label><button class="alt" id="vetar" type="button">Añadir</button></div><ul id="vetos"></ul></div>
     <div><h2>El regalo</h2><div class="dos"><label>Presupuesto<input id="euros" autocomplete="off"></label><label>Fecha<input id="fecha" type="date"></label></div></div>
-    <div><p class="aviso" id="aviso" role="status"></p><button class="go" id="sortear" type="button">Sortear</button></div>
+    <div><p class="aviso" id="aviso" role="status"></p><p>Esto crea un sorteo nuevo. Si ya tenéis uno, no lo uses: abre el enlace del grupo para ver a quién le regalas.</p><button class="go" id="sortear" type="button">Sortear</button></div>
   </section>
 
   <section class="hoja" id="res" hidden>
-    <div><h2>Sorteo hecho</h2><p>Manda este enlace a todos, por ejemplo al grupo de WhatsApp. Es el mismo para todo el mundo: cada uno elige su nombre, confirma y ve a quién le regala.</p>
+    <div><h2>Sorteo hecho</h2><p id="numres"></p><p>Manda este enlace a todos, por ejemplo al grupo de WhatsApp. Es el mismo para todo el mundo: cada uno elige su nombre, confirma y ve a quién le regala.</p>
       <div class="fila"><a class="btn go" id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="alt" id="copiar" type="button">Copiar mensaje</button><a class="btn alt" id="mio" target="_blank" rel="noopener">Ver mi nombre</a><button class="alt" id="otra" type="button">Cambiar o repetir</button></div>
       <div id="seguro" hidden><p class="aviso" style="margin-top:12px">Se borrará este sorteo. El enlace que ya hayas enviado seguirá mostrando los nombres antiguos, así que tendrás que mandar el nuevo a todos.</p><div class="fila"><button class="go" id="si" type="button">Borrar y repetir</button><button class="alt" id="no" type="button">Cancelar</button></div></div>
       <p id="dicho" role="status" style="margin-top:10px"></p><textarea id="manual" aria-label="Texto para copiar" readonly hidden></textarea></div>
@@ -218,7 +236,9 @@ function pinta(){
   const h=!!S.grupo;$('prep').hidden=h;$('res').hidden=!h;$('seguro').hidden=true;
   $('euros').value=S.euros;$('fecha').value=S.fecha;$('base').value=S.base;
   if(h)botones();else{$('gente').innerHTML=S.gente.map(p=>`<div><input id="n-${esc(p.id)}" data-id="${esc(p.id)}" value="${esc(p.n)}" maxlength="40" aria-label="Nombre" autocomplete="off"><button class="x" data-q="${esc(p.id)}" aria-label="Quitar a ${esc(p.n)}">×</button></div>`).join('');comprobar()}}
-function botones(){$('wa').href='https://wa.me/?text='+encodeURIComponent(mensaje());$('mio').href=enlace()}
+// Número corto que sale del enlace: si dos personas ven números distintos, no están en el mismo sorteo
+const numero=cod=>'Sorteo n.º '+([...cod].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%9000+1000);
+function botones(){$('numres').textContent=numero(S.grupo);$('wa').href='https://wa.me/?text='+encodeURIComponent(mensaje());$('mio').href=enlace()}
 async function copia(t,bien){$('manual').hidden=true;try{await navigator.clipboard.writeText(t);$('dicho').textContent=bien}catch(e){$('manual').hidden=false;$('manual').value=t;$('manual').focus();$('manual').select();$('dicho').textContent='No se ha podido copiar solo. Copia el texto de aquí:'}}
 
 $('gente').addEventListener('input',e=>{const p=S.gente.find(p=>p.id===e.target.dataset.id);if(p){p.n=e.target.value.replace(/\n/g,' ');guarda();comprobar()}});
@@ -237,10 +257,10 @@ $('si').onclick=()=>{S.grupo=null;$('dicho').textContent='';$('manual').hidden=t
 
 // Participante: elige quién es, confirma y parte el roscón
 const YO='amigo-invisible-yo';let G=null,elegido=-1;
-function paso(k){for(const s of ['p1','p2','p3','p4'])$(s).hidden=s!==k;scrollTo(0,0);$(k).querySelector('h1').focus({preventScroll:true})}
+function paso(k){for(const s of ['p0','p1','p2','p3','p4'])$(s).hidden=s!==k;scrollTo(0,0);$(k).querySelector('h1').focus({preventScroll:true})}
 function roscon(a){$('roscon').classList.toggle('abierto',a);$('pista').textContent=a?'¡Guarda el secreto! Toca otra vez para esconderlo.':'Toca el roscón para ver a quién le haces el regalo.';$('roscon').setAttribute('aria-label',a?'Le regalas a '+$('quien').textContent:'Partir el roscón y ver el nombre')}
 function regalo(i){$('hola').textContent='¡Hola, '+G.n[i]+'!';$('quien').textContent=G.n[G.r[i]];$('datos').textContent=[G.euros&&'Presupuesto: '+G.euros,dia(G.fecha)].filter(Boolean).join(' · ');roscon(false);paso('p3');entraMensajes(i)}
-function participa(g){G=g;$('org').hidden=true;$('ver').hidden=false;
+function participa(g){G=g;$('org').hidden=true;$('ver').hidden=false;document.querySelectorAll('.num').forEach(e=>e.textContent=numero(g.cod));
   $('nombres').innerHTML=g.n.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([n,i])=>`<button type="button" data-i="${i}">${esc(n)}</button>`).join('');
   let y=null;try{y=JSON.parse(localStorage.getItem(YO))}catch(e){}
   if(y?.cod===g.cod&&g.n[y.i])regalo(y.i);else paso('p1')}
@@ -282,13 +302,18 @@ async function refresca(){
     for(const [k,v] of Object.entries(await r.json()||{}))if(!s.msgs.has(k))s.msgs.set(k,await descifra(s,v));
   }catch(e){if(s===sala)$('fallo').hidden=false;return}
   if(s!==sala)return;$('fallo').hidden=true;s.leida=true;pintaMensajes()}
+// Dos pestañas: rec (me han escrito) y env (he escrito yo). Un mensaje cuenta como visto cuando se abre su pestaña
+let pest='rec';const lado=t=>t.mio?'env':'rec';
+const sinLeer=(ts,l)=>{const {vistos}=memo();return ts.filter(t=>lado(t)===l).reduce((c,t)=>c+t.ms.slice(vistos[t.h]||0).filter(m=>ajeno(t,m)).length,0)};
 function pintaMensajes(){
   const ts=hilos(),me=memo();
   if(!$('p4').hidden){
-    for(const t of ts){pintaHilo(t);me.vistos[t.h]=t.ms.length}
-    guardaMemo();$('nada').hidden=!sala.leida||ts.length>0}
-  const n=ts.reduce((c,t)=>c+t.ms.slice(me.vistos[t.h]||0).filter(m=>ajeno(t,m)).length,0);
+    for(const t of ts){pintaHilo(t);if(lado(t)===pest)me.vistos[t.h]=t.ms.length}
+    guardaMemo();$('nada').hidden=!sala.leida||ts.some(t=>!t.mio);$('mias').hidden=!ts.some(t=>t.mio)}
+  let n=0;for(const l of ['rec','env']){const k=sinLeer(ts,l),e=$('t-'+l).querySelector('span');n+=k;e.hidden=!k;e.textContent=k}
   $('nuevos').hidden=!n;$('nuevos').textContent=n===1?'1 nuevo':n+' nuevos'}
+function abrePest(l){pest=l;for(const x of ['rec','env']){$(x).hidden=x!==l;$('t-'+x).setAttribute('aria-selected',x===l)}pintaMensajes()}
+$('t-rec').onclick=()=>abrePest('rec');$('t-env').onclick=()=>abrePest('env');
 function pintaHilo(t){
   let e=$('h-'+t.h);
   if(!e){e=document.createElement('article');e.className='hoja hilo';e.id='h-'+t.h;
@@ -296,7 +321,7 @@ function pintaHilo(t){
     e.innerHTML=`<h2>${t.mio?`Le preguntas a ${a} por ${s}`:`Alguien te pregunta por ${s}`}</h2><ol></ol><p class="espera">Todavía no ha contestado.</p>
       <form data-h="${t.h}"><label>${t.mio?'Contestar sin decir quién eres':'Responder como '+esc(G.n[yo])}<textarea maxlength="500" required></textarea></label>
       ${t.mio?'':'<p>Tu respuesta solo la ve quien pregunta.</p>'}<button class="go" type="submit">Responder</button><p class="aviso" role="status"></p></form>`;
-    $('hilos').prepend(e)}
+    $('h'+lado(t)).prepend(e)}
   const v=vistosAntes[t.h]||0,ol=e.querySelector('ol');
   for(let i=ol.children.length;i<t.ms.length;i++){const m=t.ms[i],aj=ajeno(t,m),li=document.createElement('li');li.className=aj?'':'yo';
     li.innerHTML=`<b>${m.q===-1?(t.mio?'Tú, en anónimo':'Anónimo'):aj?esc(G.n[m.q]):'Tú'}${aj&&i>=v?' <i>· nuevo</i>':''}</b>${esc(m.x)}`;ol.append(li)}
@@ -313,19 +338,25 @@ async function entraMensajes(i){
   yo=i;$('escribir').hidden=!hayMensajes;$('nuevos').hidden=true;if(!hayMensajes)return;
   const cod=G.cod;if(sala?.cod!==cod){sala=null;const s=await abreSala(cod);if(G.cod!==cod)return;sala=s}refresca()}
 $('escribir').onclick=()=>{if(!sala)return;
-  vistosAntes={...memo().vistos};$('hilos').innerHTML='';$('nueva').reset();$('nueva').querySelector('.aviso').textContent='';
-  $('sobre').innerHTML=opciones([yo],G.r[yo]);destinos();paso('p4');pintaMensajes();refresca()};
+  vistosAntes={...memo().vistos};$('hrec').innerHTML=$('henv').innerHTML='';$('nueva').reset();$('nueva').querySelector('.aviso').textContent='';
+  $('sobre').innerHTML=opciones([yo],G.r[yo]);destinos();paso('p4');
+  const ts=hilos();abrePest(!sinLeer(ts,'rec')&&sinLeer(ts,'env')?'env':'rec');refresca()};
 $('volver').onclick=()=>{paso('p3');pintaMensajes()};
 $('sobre').onchange=destinos;$('para').onchange=avisa;
 $('nueva').onsubmit=async e=>{e.preventDefault();const x=$('texto').value.trim();if(!x)return;
   const h=hex(crypto.getRandomValues(new Uint8Array(8)));memo().mios.push(h);guardaMemo();
   if(await envia({h,q:-1,a:+$('para').value,s:+$('sobre').value,x},e.target)){$('para').value='';avisa()}};
-$('hilos').onsubmit=e=>{e.preventDefault();const h=e.target.dataset.h,x=e.target.querySelector('textarea').value.trim();if(x)envia({h,q:memo().mios.includes(h)?-1:yo,x},e.target)};
+$('hrec').onsubmit=$('henv').onsubmit=e=>{e.preventDefault();const h=e.target.dataset.h,x=e.target.querySelector('textarea').value.trim();if(x)envia({h,q:memo().mios.includes(h)?-1:yo,x},e.target)};
 const mirando=()=>!document.hidden&&!$('ver').hidden&&!($('p3').hidden&&$('p4').hidden);
 if(hayMensajes){setInterval(()=>{if(mirando())refresca()},20000);document.addEventListener('visibilitychange',()=>{if(mirando())refresca()})}
 
-function ruta(){const h=location.hash.slice(1),g=h.startsWith('g-')?leer(h.slice(2)):null;
-  if(g)return participa(g);$('ver').hidden=true;$('org').hidden=false;$('roto').hidden=!/^[gs]-/.test(h);pinta()}
+// Sin el código del sorteo no se enseña el botón de sortear: antes, quien entraba así creaba otro sorteo sin querer
+let organiza=false;
+function ruta(){const h=location.hash.slice(1),g=h.startsWith('g-')?leer(h.slice(2)):null,roto=/^[gs]-/.test(h);
+  if(g)return participa(g);
+  $('ver').hidden=organiza;$('org').hidden=!organiza;$('roto').hidden=$('malo').hidden=!roto;
+  if(organiza)pinta();else paso('p0')}
+$('organizar').onclick=()=>{organiza=true;ruta();scrollTo(0,0)};
 function empieza(){try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g?.gente)S=g}catch(e){}if(!S.base)S.base=URL0;alDia();ruta()}
 addEventListener('hashchange',ruta);
 empieza();
